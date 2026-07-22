@@ -228,6 +228,29 @@
   .stack{display:flex;flex-direction:column}
   .stack>.stage{margin:0}
 
+  /* ---------- Saisonalitäts-Kompass ---------- */
+  .stage-num.info{color:var(--amber);border-color:rgba(255,182,72,.4);background:var(--amber-soft)}
+  .stage.gap-b{margin-bottom:22px}
+  .kompass-monat{
+    display:flex;flex-direction:column;gap:7px;margin-bottom:16px;
+    padding:13px 15px;border:1px solid var(--line-soft);border-radius:12px;
+    background:rgba(255,255,255,.02);
+  }
+  .km-row{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .km-b{color:var(--bull);font-weight:600}
+  .km-s{color:var(--bear);font-weight:600}
+  .km-pairs{font-family:var(--font-mono);font-weight:600;font-size:.82rem;color:var(--text)}
+  .heat-wrap{overflow-x:auto;padding-bottom:4px}
+  .heat{display:grid;grid-template-columns:76px repeat(12,minmax(26px,1fr));gap:4px;min-width:500px}
+  .heat-mon{font-family:var(--font-mono);font-size:.64rem;font-weight:600;color:var(--muted);text-align:center;padding-bottom:3px}
+  .heat-mon.now{color:var(--amber)}
+  .heat-pair{font-family:var(--font-mono);font-size:.68rem;font-weight:600;color:var(--muted);display:flex;align-items:center}
+  .heat-cell{height:27px;border-radius:6px;background:rgba(255,255,255,.045)}
+  .heat-cell.bull{background:rgba(53,212,138,.42)}
+  .heat-cell.bear{background:rgba(255,92,108,.42)}
+  .heat-cell.nowcol{box-shadow:inset 0 0 0 1.5px rgba(255,182,72,.55)}
+  .kompass-quelle{font-size:.72rem;color:#5A6488;line-height:1.65;margin-top:14px;max-width:72ch}
+
   /* ---------- Modal ---------- */
   .modal-bg{
     position:fixed;inset:0;background:rgba(8,11,22,.75);backdrop-filter:blur(4px);
@@ -268,6 +291,24 @@
   </header>
 
   <div class="stack">
+
+    <!-- ============ SAISONALITÄTS-KOMPASS ============ -->
+    <section class="stage is-open gap-b" id="stage-kompass">
+      <button class="stage-head" data-fold="kompass" aria-expanded="true">
+        <span class="stage-num info">INFO</span>
+        <span class="stage-title">Saisonalitäts-Kompass</span>
+        <span class="stage-meta">
+          <span class="stage-count" id="count-kompass"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="fold"><div class="fold-inner"><div class="stage-body">
+        <p class="stage-hint">Historische Monats-Tendenzen deiner Paare, berechnet aus Kursdaten über mehrere Jahrzehnte. Grün = tendenziell bullish, Rot = tendenziell bearish, Grau = keine klare Tendenz. Das ist eine Orientierung für Phase 1 — keine Garantie. Prüfe zusätzlich immer deine eigenen Seasonal-Charts.</p>
+        <div class="kompass-monat" id="kompassMonat"></div>
+        <div class="heat-wrap"><div class="heat" id="heatGrid"></div></div>
+        <p class="kompass-quelle">Datenbasis: Monats-Durchschnitte seit 1971 (StoneX-/forex.com-Seasonality-Auswertungen der Dollar-Paare); Gold aus Studien über 20–50 Jahre (Seasonax, EquityClock u. a.). Eingetragen sind nur Tendenzen, bei denen sich mehrere Quellen einig sind. EURGBP und GBPJPY sind aus den Dollar-Paaren abgeleitet. Gold im September bleibt neutral, weil sich die Quellen dort widersprechen (langfristig stark, letzte 10 Jahre schwach). Für NZDUSD, EURJPY und AUDNZD gibt es keine belastbaren Muster.</p>
+      </div></div></div>
+    </section>
 
     <!-- ============ PHASE 1: SAISONALITÄT ============ -->
     <section class="stage is-open" id="stage-season">
@@ -665,6 +706,69 @@
     save(); render(); applyFolds();
   }
 
+  /* ---------- Saisonalitäts-Kompass ----------
+     Nur Tendenzen, bei denen sich mehrere Quellen einig sind (Monate 1–12).
+     Basis: StoneX/forex.com-Monats-Durchschnitte seit 1971; Gold: Seasonax/EquityClock u. a. */
+  var SEASONAL_PAIRS = ["EURUSD","GBPUSD","AUDUSD","NZDUSD","USDJPY","USDCAD","USDCHF","EURGBP","EURJPY","GBPJPY","AUDNZD","XAUUSD"];
+  var SEASONAL = {
+    EURUSD:{bull:[6,7,12], bear:[2]},        // Juni/Juli historisch positiv, Dez USD-Schwäche; Feb USD-Stärke
+    GBPUSD:{bull:[4,12],   bear:[6,8]},      // April stärkster Monat seit 1971; August schwächster
+    AUDUSD:{bull:[12],     bear:[8]},        // August historisch schwächster Monat
+    NZDUSD:{bull:[],       bear:[]},         // keine belastbaren Muster
+    USDJPY:{bull:[2],      bear:[12]},       // Dez USD-Schwäche; Feb USD-Stärke
+    USDCAD:{bull:[8],      bear:[4]},        // April bearish (Öl-Frühjahr), August bullish
+    USDCHF:{bull:[2],      bear:[12]},       // Dez USD-Schwäche; Feb USD-Stärke
+    EURGBP:{bull:[8],      bear:[4]},        // abgeleitet aus GBP-April-Stärke / GBP-August-Schwäche
+    EURJPY:{bull:[],       bear:[]},         // keine belastbaren Muster
+    GBPJPY:{bull:[4],      bear:[8]},        // abgeleitet aus GBP-Saisonalität
+    AUDNZD:{bull:[],       bear:[]},         // keine belastbaren Muster
+    XAUUSD:{bull:[1,8,11], bear:[3,6]}       // Jan/Aug/Nov stark (China-Neujahr, Indien); März/Juni schwach; Sep umstritten → neutral
+  };
+  var MONTH_SHORT = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+  var MONTH_FULL = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+
+  function renderKompass(){
+    var nowM = new Date().getMonth() + 1;
+    document.getElementById("count-kompass").textContent = MONTH_FULL[nowM-1];
+
+    // Zusammenfassung für den aktuellen Monat
+    var box = document.getElementById("kompassMonat");
+    box.textContent = "";
+    var bulls = [], bears = [];
+    SEASONAL_PAIRS.forEach(function(p){
+      if(SEASONAL[p].bull.indexOf(nowM) > -1) bulls.push(p);
+      if(SEASONAL[p].bear.indexOf(nowM) > -1) bears.push(p);
+    });
+    var r1 = el("div","km-row");
+    r1.appendChild(el("span","km-b","↑ "+MONTH_FULL[nowM-1]+" tendenziell bullish: "));
+    r1.appendChild(el("span","km-pairs", bulls.length ? bulls.join(" · ") : "—"));
+    box.appendChild(r1);
+    var r2 = el("div","km-row");
+    r2.appendChild(el("span","km-s","↓ "+MONTH_FULL[nowM-1]+" tendenziell bearish: "));
+    r2.appendChild(el("span","km-pairs", bears.length ? bears.join(" · ") : "—"));
+    box.appendChild(r2);
+
+    // Heatmap
+    var g = document.getElementById("heatGrid");
+    g.textContent = "";
+    g.appendChild(el("div","heat-mon",""));   // leere Ecke
+    for(var m=1; m<=12; m++){
+      g.appendChild(el("div","heat-mon"+(m===nowM?" now":""), MONTH_SHORT[m-1]));
+    }
+    SEASONAL_PAIRS.forEach(function(p){
+      g.appendChild(el("div","heat-pair",p));
+      for(var m=1; m<=12; m++){
+        var cls = "heat-cell";
+        if(SEASONAL[p].bull.indexOf(m) > -1) cls += " bull";
+        else if(SEASONAL[p].bear.indexOf(m) > -1) cls += " bear";
+        if(m===nowM) cls += " nowcol";
+        var cell = el("div",cls);
+        cell.title = p+" · "+MONTH_FULL[m-1];
+        g.appendChild(cell);
+      }
+    });
+  }
+
   /* ---------- Rendern ---------- */
   function el(tag, cls, text){
     var n = document.createElement(tag);
@@ -763,7 +867,7 @@
     }
   }
   function applyFolds(){
-    ["season","cot","pda","conf"].forEach(function(k){
+    ["kompass","season","cot","pda","conf"].forEach(function(k){
       var sec = document.getElementById("stage-"+k);
       var head = sec.querySelector(".stage-head");
       var open = !state.collapsed[k];
@@ -833,6 +937,7 @@
   /* ---------- Start ---------- */
   menu = document.getElementById("suggestMenu");
   load();
+  renderKompass();
   render();
   applyFolds();
 })();
