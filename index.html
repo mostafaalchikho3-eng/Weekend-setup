@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C1120">
+<title>Weekend Setup · Trading-Funnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C1120;
+    --panel:#141B30;
+    --panel-2:#101730;
+    --line:#26304F;
+    --line-soft:#1C2440;
+    --text:#EAEEFB;
+    --muted:#939CBE;
+    --bear:#FF5C6C;
+    --bear-soft:rgba(255,92,108,.14);
+    --bull:#35D48A;
+    --bull-soft:rgba(53,212,138,.13);
+    --blue:#6E8BFF;
+    --blue-soft:rgba(110,139,255,.14);
+    --amber:#FFB648;
+    --amber-soft:rgba(255,182,72,.12);
+    --violet:#9B7BFF;
+    --radius:18px;
+    --font-ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font-ui);
+    background:var(--ink);
+    color:var(--text);
+    min-height:100vh;
+    background-image:
+      radial-gradient(900px 500px at 12% -6%, rgba(255,92,108,.09), transparent 60%),
+      radial-gradient(900px 500px at 88% -6%, rgba(53,212,138,.09), transparent 60%),
+      radial-gradient(1100px 700px at 50% 115%, rgba(255,182,72,.08), transparent 60%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 90px}
+
+  /* ---------- Kopf ---------- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:34px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+  h1{font-size:clamp(1.9rem,5vw,2.6rem);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  h1 .accent{background:linear-gradient(100deg,var(--bear),var(--amber) 55%,var(--bull));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);margin-top:10px;max-width:46ch;font-size:.95rem;line-height:1.55}
+  .week-pill{font-family:var(--font-mono);font-size:.75rem;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 14px;margin-top:14px;display:inline-block}
+  .btn-danger{
+    font-family:var(--font-ui);font-weight:600;font-size:.85rem;color:var(--bear);
+    background:transparent;border:1px solid rgba(255,92,108,.4);border-radius:12px;
+    padding:11px 18px;cursor:pointer;transition:background .18s,transform .12s;
+  }
+  .btn-danger:hover{background:var(--bear-soft)}
+  .btn-danger:active{transform:scale(.97)}
+
+  /* ---------- Stage-Karten ---------- */
+  .stage{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .stage-head{
+    width:100%;display:flex;align-items:center;gap:14px;
+    padding:18px 20px;background:transparent;border:0;cursor:pointer;
+    font-family:var(--font-ui);color:var(--text);text-align:left;
+  }
+  .stage-num{
+    font-family:var(--font-mono);font-size:.72rem;font-weight:700;letter-spacing:.1em;
+    color:var(--blue);border:1px solid rgba(110,139,255,.35);background:var(--blue-soft);
+    border-radius:8px;padding:5px 9px;flex-shrink:0;
+  }
+  .stage-title{font-size:1.12rem;font-weight:600;letter-spacing:-.01em}
+  .stage-meta{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .stage-count{font-family:var(--font-mono);font-size:.74rem;font-weight:600;color:var(--muted)}
+  .chev{width:22px;height:22px;flex-shrink:0;color:var(--muted);transition:transform .25s}
+  .stage.is-open .chev{transform:rotate(180deg)}
+  .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .stage.is-open .fold{grid-template-rows:1fr}
+  .fold-inner{overflow:hidden}
+  .stage-body{padding:4px 20px 22px}
+  .stage-hint{color:var(--muted);font-size:.86rem;line-height:1.55;margin-bottom:18px;max-width:62ch}
+
+  /* ---------- Zwei Spalten ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.cols{grid-template-columns:1fr}}
+  .col{border:1px solid var(--line-soft);border-radius:14px;padding:14px;background:rgba(255,255,255,.015)}
+  .col-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .col-title{font-weight:600;font-size:.92rem;letter-spacing:.01em}
+  .col.bearish .col-title{color:var(--bear)}
+  .col.bullish .col-title{color:var(--bull)}
+  .arrow{font-family:var(--font-mono);font-weight:700}
+  .col.bearish .arrow{color:var(--bear)}
+  .col.bullish .arrow{color:var(--bull)}
+  .col-count{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-left:auto}
+  .btn-reset{
+    font-family:var(--font-ui);font-size:.74rem;font-weight:600;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:9px;
+    padding:6px 11px;cursor:pointer;margin-left:8px;transition:color .15s,border-color .15s;
+    flex-shrink:0;
+  }
+  .btn-reset:hover{color:var(--text);border-color:var(--muted)}
+
+  /* ---------- Eingabe (Phase 1) ---------- */
+  .add-row{display:flex;gap:8px;margin-bottom:12px}
+  .suggest-wrap{position:relative;flex:1;min-width:0}
+  .add-input{
+    width:100%;font-family:var(--font-mono);font-size:.85rem;font-weight:600;
+    text-transform:uppercase;color:var(--text);background:var(--ink);
+    border:1px solid var(--line);border-radius:11px;padding:11px 13px;outline:none;
+    transition:border-color .15s;
+  }
+  .add-input::placeholder{color:#4A5478;text-transform:none;font-weight:500}
+  .col.bearish .add-input:focus{border-color:var(--bear)}
+  .col.bullish .add-input:focus{border-color:var(--bull)}
+  .btn-add{
+    font-family:var(--font-ui);font-size:1.15rem;font-weight:600;line-height:1;
+    width:44px;flex-shrink:0;border-radius:11px;border:0;cursor:pointer;color:#0B0F1E;
+    transition:filter .15s,transform .12s;
+  }
+  .btn-add:active{transform:scale(.94)}
+  .col.bearish .btn-add{background:var(--bear)}
+  .col.bullish .btn-add{background:var(--bull)}
+  .btn-add:hover{filter:brightness(1.1)}
+  .dup-msg{font-size:.76rem;color:var(--amber);margin:-4px 0 10px;display:none}
+  .dup-msg.show{display:block}
+
+  /* ---------- Vorschlags-Menü (helles Apple-Grau, schwebt über allem) ---------- */
+  .suggest-menu{
+    position:fixed;z-index:100;display:none;
+    background:rgba(246,246,250,.88);
+    -webkit-backdrop-filter:blur(30px) saturate(1.8);
+    backdrop-filter:blur(30px) saturate(1.8);
+    border:.5px solid rgba(0,0,0,.1);
+    border-radius:14px;
+    box-shadow:0 10px 40px rgba(0,0,0,.4),0 2px 10px rgba(0,0,0,.2);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+  }
+  .suggest-menu.show{display:block}
+  .suggest-header{
+    font-family:var(--font-ui);font-size:.7rem;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;color:rgba(60,60,67,.6);
+    padding:12px 16px 8px;
+    position:sticky;top:0;z-index:1;
+    background:rgba(246,246,250,.96);
+  }
+  .suggest-item{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:none;border:0;border-top:.5px solid rgba(60,60,67,.18);
+    padding:14px 16px;cursor:pointer;font-family:var(--font-ui);
+    min-height:48px;
+  }
+  .suggest-item:first-of-type{border-top:0}
+  .suggest-item:active{background:rgba(0,0,0,.08)}
+  @media(hover:hover){.suggest-item:hover{background:rgba(0,0,0,.05)}}
+  .suggest-sym{font-family:var(--font-mono);font-weight:600;font-size:.92rem;color:#16182A;flex-shrink:0}
+  .suggest-name{font-size:.8rem;color:rgba(60,60,67,.65);margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+
+  /* ---------- Chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-mono);font-size:.82rem;font-weight:600;letter-spacing:.02em;
+    border-radius:11px;padding:9px 13px;border:1px solid var(--line);
+    color:var(--text);background:rgba(255,255,255,.03);
+  }
+  .chip .x{
+    font-family:var(--font-ui);background:none;border:0;color:var(--muted);cursor:pointer;
+    font-size:1rem;line-height:1;padding:2px;border-radius:6px;
+  }
+  .chip .x:hover{color:var(--bear)}
+  .col.bearish .chip{border-color:rgba(255,92,108,.35);background:var(--bear-soft)}
+  .col.bullish .chip{border-color:rgba(53,212,138,.32);background:var(--bull-soft)}
+
+  /* Toggle-Chips (Phase 2–4) */
+  .chip.toggle{cursor:pointer;background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted);
+    transition:background .15s,border-color .15s,color .15s,transform .1s;user-select:none;-webkit-user-select:none}
+  .chip.toggle:active{transform:scale(.96)}
+  .chip .dot{
+    width:16px;height:16px;border-radius:6px;border:1.5px solid var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    font-size:.65rem;color:transparent;transition:all .15s;
+  }
+  .col.bearish .chip.toggle[aria-pressed="true"]{background:var(--bear-soft);border-color:var(--bear);color:var(--text)}
+  .col.bearish .chip.toggle[aria-pressed="true"] .dot{background:var(--bear);border-color:var(--bear);color:#0B0F1E}
+  .col.bullish .chip.toggle[aria-pressed="true"]{background:var(--bull-soft);border-color:var(--bull);color:var(--text)}
+  .col.bullish .chip.toggle[aria-pressed="true"] .dot{background:var(--bull);border-color:var(--bull);color:#0B0F1E}
+
+  .empty{font-size:.8rem;color:#4A5478;padding:6px 2px;line-height:1.5}
+
+  /* ---------- Trichter-Verbinder ---------- */
+  .connector{display:flex;flex-direction:column;align-items:center;padding:4px 0}
+  .conn-line{width:2px;height:16px;background:linear-gradient(180deg,var(--line),transparent)}
+  .conn-line.b{background:linear-gradient(0deg,var(--line),transparent)}
+  .conn-pill{
+    font-family:var(--font-mono);font-size:.72rem;font-weight:600;color:var(--muted);
+    border:1px solid var(--line);border-radius:99px;padding:6px 14px;
+    background:var(--ink);display:flex;align-items:center;gap:8px;
+  }
+  .conn-pill .n{color:var(--text)}
+  .conn-pill .drop{color:var(--violet)}
+
+  /* ---------- Trade-Ready ---------- */
+  .ready{
+    border:1px solid rgba(255,182,72,.45);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(255,182,72,.09),rgba(255,182,72,.03));
+    box-shadow:0 0 40px rgba(255,182,72,.07);
+    padding:22px;
+  }
+  .ready-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .ready-title{font-size:1.15rem;font-weight:700;color:var(--amber);letter-spacing:-.01em}
+  .ready-badge{font-family:var(--font-mono);font-size:.72rem;font-weight:700;color:var(--amber);
+    border:1px solid rgba(255,182,72,.45);border-radius:8px;padding:5px 9px}
+  .ready-sub{color:var(--muted);font-size:.85rem;margin-bottom:16px}
+  .ready .chips .chip{border-color:rgba(255,182,72,.5);background:var(--amber-soft);color:var(--text)}
+  .ready .chip .side-arrow{font-weight:700}
+  .ready .chip .side-arrow.dn{color:var(--bear)}
+  .ready .chip .side-arrow.up{color:var(--bull)}
+
+  .stack{display:flex;flex-direction:column}
+  .stack>.stage{margin:0}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(8,11,22,.75);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal-bg.show{display:flex}
+  .modal{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:26px;max-width:380px;width:100%;
+  }
+  .modal h3{font-size:1.1rem;margin-bottom:10px}
+  .modal p{color:var(--muted);font-size:.88rem;line-height:1.55;margin-bottom:20px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+  .btn-ghost{font-family:var(--font-ui);font-weight:600;font-size:.85rem;color:var(--muted);
+    background:transparent;border:1px solid var(--line);border-radius:11px;padding:10px 16px;cursor:pointer}
+  .btn-ghost:hover{color:var(--text)}
+  .btn-solid-danger{font-family:var(--font-ui);font-weight:600;font-size:.85rem;color:#fff;
+    background:var(--bear);border:0;border-radius:11px;padding:10px 16px;cursor:pointer}
+  .btn-solid-danger:hover{filter:brightness(1.08)}
+
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="eyebrow">Weekend Setup · Sonntags-Routine</p>
+      <h1>Dein <span class="accent">Trading-Funnel</span></h1>
+      <p class="sub">Paare oben eintragen, Phase für Phase filtern. Was unten ankommt, hat alle Checks — und nur das wird getradet.</p>
+      <span class="week-pill" id="weekPill"></span>
+    </div>
+    <button class="btn-danger" id="btnNewWeek">Neue Woche starten</button>
+  </header>
+
+  <div class="stack">
+
+    <!-- ============ PHASE 1: SAISONALITÄT ============ -->
+    <section class="stage is-open" id="stage-season">
+      <button class="stage-head" data-fold="season" aria-expanded="true">
+        <span class="stage-num">PHASE 1</span>
+        <span class="stage-title">Saisonalität</span>
+        <span class="stage-meta">
+          <span class="stage-count" id="count-season"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="fold"><div class="fold-inner"><div class="stage-body">
+        <p class="stage-hint">Trag hier am Sonntag deine Paare ein: links alles, was du saisonal bearish siehst, rechts alles Bullishe. Diese Liste bleibt die ganze Woche stehen.</p>
+        <div class="cols">
+          <div class="col bearish">
+            <div class="col-head"><span class="arrow">↓</span><span class="col-title">Bearish</span><span class="col-count" id="colcount-season-bearish"></span></div>
+            <div class="add-row">
+              <div class="suggest-wrap">
+                <input class="add-input" id="input-bearish" placeholder="Antippen für deine Paare …" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+              </div>
+              <button class="btn-add" data-add="bearish" aria-label="Bearish-Paar hinzufügen">+</button>
+            </div>
+            <p class="dup-msg" id="dup-bearish">Dieses Paar steht schon auf der Liste.</p>
+            <div class="chips" id="list-season-bearish"></div>
+          </div>
+          <div class="col bullish">
+            <div class="col-head"><span class="arrow">↑</span><span class="col-title">Bullish</span><span class="col-count" id="colcount-season-bullish"></span></div>
+            <div class="add-row">
+              <div class="suggest-wrap">
+                <input class="add-input" id="input-bullish" placeholder="Antippen für deine Paare …" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+              </div>
+              <button class="btn-add" data-add="bullish" aria-label="Bullish-Paar hinzufügen">+</button>
+            </div>
+            <p class="dup-msg" id="dup-bullish">Dieses Paar steht schon auf der Liste.</p>
+            <div class="chips" id="list-season-bullish"></div>
+          </div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-pill" id="conn-cot"></div>
+      <div class="conn-line b"></div>
+    </div>
+
+    <!-- ============ PHASE 2: COT ============ -->
+    <section class="stage is-open" id="stage-cot">
+      <button class="stage-head" data-fold="cot" aria-expanded="true">
+        <span class="stage-num">PHASE 2</span>
+        <span class="stage-title">COT-Daten</span>
+        <span class="stage-meta">
+          <span class="stage-count" id="count-cot"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="fold"><div class="fold-inner"><div class="stage-body">
+        <p class="stage-hint">Alle Paare aus Phase 1 tauchen hier auf. Hake nur die ab, die der COT-Report bestätigt. Ohne Haken geht’s nicht weiter — in Phase 1 bleibt das Paar trotzdem stehen.</p>
+        <div class="cols">
+          <div class="col bearish">
+            <div class="col-head"><span class="arrow">↓</span><span class="col-title">Bearish</span><span class="col-count" id="colcount-cot-bearish"></span><button class="btn-reset" data-reset="cot:bearish">Zurücksetzen</button></div>
+            <div class="chips" id="list-cot-bearish"></div>
+          </div>
+          <div class="col bullish">
+            <div class="col-head"><span class="arrow">↑</span><span class="col-title">Bullish</span><span class="col-count" id="colcount-cot-bullish"></span><button class="btn-reset" data-reset="cot:bullish">Zurücksetzen</button></div>
+            <div class="chips" id="list-cot-bullish"></div>
+          </div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-pill" id="conn-pda"></div>
+      <div class="conn-line b"></div>
+    </div>
+
+    <!-- ============ PHASE 3: PDA ============ -->
+    <section class="stage is-open" id="stage-pda">
+      <button class="stage-head" data-fold="pda" aria-expanded="true">
+        <span class="stage-num">PHASE 3</span>
+        <span class="stage-title">Weekly / Daily PDA</span>
+        <span class="stage-meta">
+          <span class="stage-count" id="count-pda"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="fold"><div class="fold-inner"><div class="stage-body">
+        <p class="stage-hint">Weak + Displacement auf dem Weekly oder Daily gefunden? Dann abhaken. Kein PDA = kein Trade.</p>
+        <div class="cols">
+          <div class="col bearish">
+            <div class="col-head"><span class="arrow">↓</span><span class="col-title">Bearish</span><span class="col-count" id="colcount-pda-bearish"></span><button class="btn-reset" data-reset="pda:bearish">Zurücksetzen</button></div>
+            <div class="chips" id="list-pda-bearish"></div>
+          </div>
+          <div class="col bullish">
+            <div class="col-head"><span class="arrow">↑</span><span class="col-title">Bullish</span><span class="col-count" id="colcount-pda-bullish"></span><button class="btn-reset" data-reset="pda:bullish">Zurücksetzen</button></div>
+            <div class="chips" id="list-pda-bullish"></div>
+          </div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-pill" id="conn-conf"></div>
+      <div class="conn-line b"></div>
+    </div>
+
+    <!-- ============ PHASE 4: KONFIRMATION ============ -->
+    <section class="stage is-open" id="stage-conf">
+      <button class="stage-head" data-fold="conf" aria-expanded="true">
+        <span class="stage-num">PHASE 4</span>
+        <span class="stage-title">Konfirmation 4H – 1H</span>
+        <span class="stage-meta">
+          <span class="stage-count" id="count-conf"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="fold"><div class="fold-inner"><div class="stage-body">
+        <p class="stage-hint">Letzter Check: Bestätigung auf dem 4H- bis 1H-Chart gefunden? Abhaken — und das Paar landet unten in deiner Trade-Ready-Liste.</p>
+        <div class="cols">
+          <div class="col bearish">
+            <div class="col-head"><span class="arrow">↓</span><span class="col-title">Bearish</span><span class="col-count" id="colcount-conf-bearish"></span><button class="btn-reset" data-reset="conf:bearish">Zurücksetzen</button></div>
+            <div class="chips" id="list-conf-bearish"></div>
+          </div>
+          <div class="col bullish">
+            <div class="col-head"><span class="arrow">↑</span><span class="col-title">Bullish</span><span class="col-count" id="colcount-conf-bullish"></span><button class="btn-reset" data-reset="conf:bullish">Zurücksetzen</button></div>
+            <div class="chips" id="list-conf-bullish"></div>
+          </div>
+        </div>
+      </div></div></div>
+    </section>
+
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-line b" style="height:10px"></div>
+    </div>
+
+    <!-- ============ TRADE READY ============ -->
+    <section class="ready" id="readyCard">
+      <div class="ready-head">
+        <span class="ready-title">Trade-Ready</span>
+        <span class="ready-badge" id="readyCount">0</span>
+      </div>
+      <p class="ready-sub">Diese Paare haben Saisonalität, COT, PDA und Konfirmation — grünes Licht.</p>
+      <div class="chips" id="readyList"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Schwebendes Vorschlags-Menü -->
+<div class="suggest-menu" id="suggestMenu"></div>
+
+<!-- Modal: Neue Woche -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Neue Woche starten?</h3>
+    <p>Alle Paare und Haken werden gelöscht, damit du sonntags frisch anfangen kannst. Das lässt sich nicht rückgängig machen.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modalCancel">Abbrechen</button>
+      <button class="btn-solid-danger" id="modalConfirm">Ja, alles löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE_KEY = "weekendSetup_v1";
+  var SIDES = ["bearish","bullish"];
+  var CHECK_STAGES = ["cot","pda","conf"];   // Reihenfolge = Trichter
+
+  /* ---------- Instrumente: [Symbol, Name, Extra-Suchbegriffe] ---------- */
+  var SYMBOLS = [
+    ["XAUUSD","Gold","GOLD XAU GC"]
+  ];
+
+  /* ---------- Deine Main-Paare: erscheinen sofort beim Antippen ---------- */
+  var FAVORITES = ["EURUSD","GBPUSD","AUDUSD","NZDUSD","USDJPY","USDCAD","USDCHF","EURGBP","EURJPY","GBPJPY","AUDNZD","XAUUSD"];
+
+  /* ---------- Alle Kombinationen der COT-Währungen ergänzen ---------- */
+  (function(){
+    var CURS = [
+      ["EUR","Euro",""],["GBP","Pfund",""],["AUD","Aus. Dollar",""],["NZD","NZ-Dollar",""],
+      ["USD","US-Dollar",""],["CAD","Kan. Dollar",""],["CHF","Franken",""],
+      ["MXN","Mex. Peso","PESO MP MEXIKO"],["BRL","Brasil. Real","REAL BR BRASILIEN"],["JPY","Yen",""]
+    ];
+    var have = {};
+    SYMBOLS.forEach(function(s){ have[s[0]] = true; });
+    for(var i=0;i<CURS.length;i++){
+      for(var j=i+1;j<CURS.length;j++){
+        var sym = CURS[i][0]+CURS[j][0];
+        if(have[sym]) continue;
+        var kw = (CURS[i][2]+" "+CURS[j][2]).trim();
+        SYMBOLS.push([sym, CURS[i][1]+" / "+CURS[j][1], kw]);
+        have[sym] = true;
+      }
+    }
+  })();
+  var state = {
+    pairs: [],                                // {id, name, side}
+    checks: { cot:{}, pda:{}, conf:{} },      // id -> true
+    collapsed: {}                             // stageKey -> true
+  };
+
+  /* ---------- Speichern / Laden (fällt im Vorschau-Sandbox still aus) ---------- */
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var s = JSON.parse(raw);
+      if(s && Array.isArray(s.pairs)){
+        state.pairs = s.pairs;
+        state.checks = s.checks && typeof s.checks==="object" ? {
+          cot: s.checks.cot||{}, pda: s.checks.pda||{}, conf: s.checks.conf||{}
+        } : {cot:{},pda:{},conf:{}};
+        state.collapsed = s.collapsed||{};
+      }
+    }catch(e){}
+  }
+
+  /* ---------- Trichter-Logik ---------- */
+  function sourceFor(stage){
+    // Welche Paare erreichen diese Phase?
+    if(stage==="cot") return state.pairs;
+    if(stage==="pda") return state.pairs.filter(function(p){ return state.checks.cot[p.id]; });
+    if(stage==="conf") return state.pairs.filter(function(p){ return state.checks.cot[p.id] && state.checks.pda[p.id]; });
+    return state.pairs;
+  }
+  function readyPairs(){
+    return state.pairs.filter(function(p){
+      return state.checks.cot[p.id] && state.checks.pda[p.id] && state.checks.conf[p.id];
+    });
+  }
+  function downstreamOf(stage){
+    var i = CHECK_STAGES.indexOf(stage);
+    return CHECK_STAGES.slice(i+1);
+  }
+  function clearDownstream(stage, id){
+    downstreamOf(stage).forEach(function(s){ delete state.checks[s][id]; });
+  }
+
+  /* ---------- Aktionen ---------- */
+  function normalizeQuery(q){
+    return (q||"").toUpperCase()
+      .replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS")
+      .replace(/[^A-Z0-9]/g,"");
+  }
+  function normalizeLabel(q){
+    // Wie normalizeQuery, aber Wortgrenzen bleiben erhalten —
+    // sonst würde "USD" fälschlich in "Aus. Dollar" (AUSDOLLAR) gefunden
+    return (q||"").toUpperCase()
+      .replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS")
+      .replace(/[^A-Z0-9]+/g," ").trim();
+  }
+  function matchesFor(query){
+    var q = normalizeQuery(query);
+    if(!q) return [];
+    var added = {};
+    state.pairs.forEach(function(p){ added[p.name] = true; });
+    var starts = [], within = [];
+    SYMBOLS.forEach(function(s){
+      if(added[s[0]]) return;
+      if(s[0].indexOf(q)===0){ starts.push(s); return; }
+      var hay = s[0] + " " + normalizeLabel(s[1]) + " " + s[2];
+      if(hay.indexOf(q) > -1) within.push(s);
+    });
+    return starts.concat(within).slice(0,12);
+  }
+  var menu = null;          // wird beim Start gesetzt
+  var activeSide = null;    // welche Spalte das Menü gerade bedient
+
+  function hideMenu(){
+    if(menu) menu.classList.remove("show");
+    activeSide = null;
+  }
+  function positionMenu(side){
+    var wrap = document.getElementById("input-"+side).closest(".suggest-wrap");
+    var r = wrap.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    // Wie das native Apple-Dropdown: etwas schmaler als das Feld und leicht nach rechts versetzt
+    var w = Math.min(310, vw - 24);
+    var top = r.bottom + 6;
+    var left = Math.min(Math.max(r.left + 24, 12), vw - w - 12);
+    menu.style.width = w + "px";
+    menu.style.top = top + "px";
+    menu.style.left = left + "px";
+    menu.style.maxHeight = Math.max(200, Math.min(380, vh - top - 16)) + "px";
+  }
+  function favoritesList(){
+    var added = {};
+    state.pairs.forEach(function(p){ added[p.name] = true; });
+    var bySym = {};
+    SYMBOLS.forEach(function(s){ bySym[s[0]] = s; });
+    return FAVORITES.filter(function(f){ return !added[f] && bySym[f]; })
+                    .map(function(f){ return bySym[f]; });
+  }
+  function renderMenu(side){
+    var input = document.getElementById("input-"+side);
+    var isFav = !normalizeQuery(input.value);
+    var list = isFav ? favoritesList() : matchesFor(input.value);
+    menu.textContent = "";
+    if(!list.length){ hideMenu(); return; }
+    activeSide = side;
+    if(isFav){
+      menu.appendChild(el("div","suggest-header","★ Deine Main-Paare"));
+    }
+    list.forEach(function(s){
+      var item = el("button","suggest-item");
+      item.type = "button";
+      item.appendChild(el("span","suggest-sym",s[0]));
+      item.appendChild(el("span","suggest-name",s[1]));
+      // "click" statt "pointerdown": ein Klick feuert nur bei einem echten Tap.
+      // Wer im Menü scrollt, wählt nichts aus — genau wie bei nativen Apple-Menüs.
+      item.addEventListener("click", function(){
+        pickSuggestion(side, s[0]);
+      });
+      menu.appendChild(item);
+    });
+    positionMenu(side);
+    menu.classList.add("show");
+  }
+  function addPairByName(side, name){
+    name = (name||"").trim().toUpperCase().replace(/\s+/g,"");
+    if(!name) return false;
+    var dup = document.getElementById("dup-"+side);
+    if(state.pairs.some(function(p){ return p.name===name; })){
+      dup.classList.add("show");
+      setTimeout(function(){ dup.classList.remove("show"); },2200);
+      return false;
+    }
+    dup.classList.remove("show");
+    state.pairs.push({ id:"p"+Date.now()+Math.floor(Math.random()*1e4), name:name, side:side });
+    save(); render();
+    return true;
+  }
+  function pickSuggestion(side, symbol){
+    var input = document.getElementById("input-"+side);
+    addPairByName(side, symbol);
+    input.value = "";
+    renderMenu(side);   // Menü bleibt offen → mehrere Paare hintereinander antippbar
+  }
+  function addPair(side){
+    var input = document.getElementById("input-"+side);
+    var raw = (input.value||"").trim();
+    if(!raw) return;
+    var q = normalizeQuery(raw);
+    // Exakte Symbol-Treffer bevorzugen, sonst besten Vorschlag nehmen, sonst Freitext
+    var exact = null;
+    SYMBOLS.forEach(function(s){ if(s[0]===q) exact = s[0]; });
+    var name = exact;
+    if(!name){
+      var m = matchesFor(raw);
+      name = m.length ? m[0][0] : raw;
+    }
+    if(addPairByName(side, name)){
+      input.value = "";
+      hideMenu();
+      input.focus();
+    }
+  }
+  function removePair(id){
+    state.pairs = state.pairs.filter(function(p){ return p.id!==id; });
+    CHECK_STAGES.forEach(function(s){ delete state.checks[s][id]; });
+    save(); render();
+  }
+  function toggleCheck(stage,id){
+    if(state.checks[stage][id]){
+      delete state.checks[stage][id];
+      clearDownstream(stage,id);
+    }else{
+      state.checks[stage][id] = true;
+    }
+    save(); render();
+  }
+  function resetStageSide(stage,side){
+    sourceFor(stage).forEach(function(p){
+      if(p.side!==side) return;
+      delete state.checks[stage][p.id];
+      clearDownstream(stage,p.id);
+    });
+    save(); render();
+  }
+  function toggleFold(stageKey){
+    state.collapsed[stageKey] = !state.collapsed[stageKey];
+    hideMenu();
+    save(); applyFolds();
+  }
+  function newWeek(){
+    state = { pairs:[], checks:{cot:{},pda:{},conf:{}}, collapsed:{} };
+    save(); render(); applyFolds();
+  }
+
+  /* ---------- Rendern ---------- */
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text!=null) n.textContent = text;
+    return n;
+  }
+  function renderSeasonSide(side){
+    var box = document.getElementById("list-season-"+side);
+    box.textContent = "";
+    var list = state.pairs.filter(function(p){ return p.side===side; });
+    document.getElementById("colcount-season-"+side).textContent = list.length ? list.length+" Paar"+(list.length>1?"e":"") : "";
+    if(!list.length){
+      box.appendChild(el("p","empty", side==="bearish" ? "Noch leer — trag dein erstes Bearish-Paar ein." : "Noch leer — trag dein erstes Bullish-Paar ein."));
+      return;
+    }
+    list.forEach(function(p){
+      var chip = el("span","chip");
+      chip.appendChild(el("span",null,p.name));
+      var x = el("button","x","×");
+      x.setAttribute("aria-label", p.name+" entfernen");
+      x.addEventListener("click", function(){ removePair(p.id); });
+      chip.appendChild(x);
+      box.appendChild(chip);
+    });
+  }
+  function renderCheckSide(stage, side, emptyMsg){
+    var box = document.getElementById("list-"+stage+"-"+side);
+    box.textContent = "";
+    var list = sourceFor(stage).filter(function(p){ return p.side===side; });
+    var checked = list.filter(function(p){ return state.checks[stage][p.id]; }).length;
+    document.getElementById("colcount-"+stage+"-"+side).textContent = list.length ? checked+" / "+list.length : "";
+    if(!list.length){
+      box.appendChild(el("p","empty", emptyMsg));
+      return;
+    }
+    list.forEach(function(p){
+      var on = !!state.checks[stage][p.id];
+      var chip = el("button","chip toggle");
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+      var dot = el("span","dot", on ? "✓" : "");
+      chip.appendChild(dot);
+      chip.appendChild(el("span",null,p.name));
+      chip.addEventListener("click", function(){ toggleCheck(stage,p.id); });
+      box.appendChild(chip);
+    });
+  }
+  function renderConnector(id, stage, label){
+    var pill = document.getElementById(id);
+    var src = sourceFor(stage);
+    var prevCount = stage==="cot" ? state.pairs.length : sourceFor(CHECK_STAGES[CHECK_STAGES.indexOf(stage)-1]).length;
+    var dropped = prevCount - src.length;
+    pill.textContent = "";
+    var n = el("span","n", src.length + " ");
+    pill.appendChild(n);
+    pill.appendChild(el("span",null,(src.length===1?"Paar":"Paare")+" → "+label));
+    if(stage!=="cot" && dropped>0){
+      pill.appendChild(el("span","drop","· "+dropped+" raus"));
+    }
+  }
+  function render(){
+    // Phase 1
+    SIDES.forEach(renderSeasonSide);
+    document.getElementById("count-season").textContent = state.pairs.length ? state.pairs.length+" Paare" : "";
+
+    // Phase 2–4
+    renderConnector("conn-cot","cot","COT-Check");
+    SIDES.forEach(function(s){ renderCheckSide("cot",s,"Keine Paare aus Phase 1."); });
+    var cotKept = sourceFor("pda").length;
+    document.getElementById("count-cot").textContent = state.pairs.length ? cotKept+" bestätigt" : "";
+
+    renderConnector("conn-pda","pda","PDA-Check");
+    SIDES.forEach(function(s){ renderCheckSide("pda",s,"Kein Paar hat den COT-Check bestanden."); });
+    var pdaKept = sourceFor("conf").length;
+    document.getElementById("count-pda").textContent = cotKept ? pdaKept+" mit PDA" : "";
+
+    renderConnector("conn-conf","conf","Konfirmation");
+    SIDES.forEach(function(s){ renderCheckSide("conf",s,"Kein Paar hat den PDA-Check bestanden."); });
+    var ready = readyPairs();
+    document.getElementById("count-conf").textContent = pdaKept ? ready.length+" bestätigt" : "";
+
+    // Trade Ready
+    document.getElementById("readyCount").textContent = ready.length;
+    var rl = document.getElementById("readyList");
+    rl.textContent = "";
+    if(!ready.length){
+      rl.appendChild(el("p","empty","Noch kein Paar hat alle vier Checks. Arbeite den Funnel von oben nach unten durch."));
+    }else{
+      ready.forEach(function(p){
+        var chip = el("span","chip");
+        var a = el("span","side-arrow "+(p.side==="bearish"?"dn":"up"), p.side==="bearish"?"↓":"↑");
+        chip.appendChild(a);
+        chip.appendChild(el("span",null,p.name));
+        rl.appendChild(chip);
+      });
+    }
+  }
+  function applyFolds(){
+    ["season","cot","pda","conf"].forEach(function(k){
+      var sec = document.getElementById("stage-"+k);
+      var head = sec.querySelector(".stage-head");
+      var open = !state.collapsed[k];
+      sec.classList.toggle("is-open", open);
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* ---------- Events ---------- */
+  document.querySelectorAll("[data-add]").forEach(function(btn){
+    btn.addEventListener("click", function(){ addPair(btn.getAttribute("data-add")); });
+  });
+  SIDES.forEach(function(side){
+    var input = document.getElementById("input-"+side);
+    input.addEventListener("keydown", function(e){
+      if(e.key==="Enter"){ e.preventDefault(); addPair(side); }
+      if(e.key==="Escape"){ hideMenu(); }
+    });
+    input.addEventListener("input", function(){ renderMenu(side); });
+    input.addEventListener("focus", function(){ renderMenu(side); });
+  });
+  // Menü schließt nur bei Tipp außerhalb — nicht beim Scrollen im Menü selbst
+  document.addEventListener("pointerdown", function(e){
+    if(!e.target.closest(".suggest-wrap") && !e.target.closest("#suggestMenu")){
+      hideMenu();
+    }
+  });
+  // Menü folgt dem Eingabefeld beim Scrollen / Drehen des iPads / Öffnen der Tastatur
+  function repositionIfOpen(){
+    if(activeSide && menu.classList.contains("show")) positionMenu(activeSide);
+  }
+  window.addEventListener("scroll", repositionIfOpen, true);
+  window.addEventListener("resize", repositionIfOpen);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize", repositionIfOpen);
+    window.visualViewport.addEventListener("scroll", repositionIfOpen);
+  }
+  document.querySelectorAll("[data-reset]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var parts = btn.getAttribute("data-reset").split(":");
+      resetStageSide(parts[0], parts[1]);
+    });
+  });
+  document.querySelectorAll("[data-fold]").forEach(function(head){
+    head.addEventListener("click", function(){ toggleFold(head.getAttribute("data-fold")); });
+  });
+  var modalBg = document.getElementById("modalBg");
+  document.getElementById("btnNewWeek").addEventListener("click", function(){ modalBg.classList.add("show"); });
+  document.getElementById("modalCancel").addEventListener("click", function(){ modalBg.classList.remove("show"); });
+  modalBg.addEventListener("click", function(e){ if(e.target===modalBg) modalBg.classList.remove("show"); });
+  document.getElementById("modalConfirm").addEventListener("click", function(){
+    modalBg.classList.remove("show");
+    newWeek();
+  });
+
+  /* ---------- Kalenderwoche ---------- */
+  function isoWeek(d){
+    var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = date.getUTCDay() || 7;
+    date.setUTCDate(date.getUTCDate() + 4 - day);
+    var yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+    return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+  }
+  var now = new Date();
+  document.getElementById("weekPill").textContent = "KW " + isoWeek(now) + " · " + now.getFullYear();
+
+  /* ---------- Start ---------- */
+  menu = document.getElementById("suggestMenu");
+  load();
+  render();
+  applyFolds();
+})();
+</script>
+</body>
+</html>
